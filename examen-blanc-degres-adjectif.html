@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Examen blanc – Degrés de l’adjectif</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--tx:#1d2740;--mu:#667085;--bd:#e3ddd2;--pr:#2563eb;--prt:#fff;--ok:#16a34a;--mid:#f59e0b;--ko:#dc2626;--okbg:#e8f6ec;--kobg:#fdecec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161f;--card:#1b2130;--tx:#e8ecf5;--mu:#9aa4b8;--bd:#2a3347;--pr:#5b8def;--okbg:#14301e;--kobg:#35181a}}
+:root[data-theme="dark"]{--bg:#12161f;--card:#1b2130;--tx:#e8ecf5;--mu:#9aa4b8;--bd:#2a3347;--pr:#5b8def;--okbg:#14301e;--kobg:#35181a}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin-bottom:14px}
+h1{font-size:1.6rem;margin:0 0 6px}h2{font-size:1.2rem;margin:0 0 10px}
+.mu{color:var(--mu)}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 16px}
+button.p{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);padding:10px 0}
+.timer{font:700 1.3rem ui-monospace,Menlo,monospace;padding:6px 12px;border-radius:10px;background:var(--card);border:1px solid var(--bd)}
+.timer.low{color:var(--ko);border-color:var(--ko)}
+.bar{height:10px;border-radius:6px;background:var(--bd);overflow:hidden}.bar>i{display:block;height:100%;border-radius:6px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;font-size:1rem}
+.opt.sel{border:2px solid var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--card))}
+.grid{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.grid button{width:38px;height:38px;padding:0;border-radius:10px}
+.grid .done{background:var(--pr);color:var(--prt);border-color:var(--pr)}.grid .cur{outline:3px solid var(--tx)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.big{font-size:3rem;font-weight:800;line-height:1}
+.row{display:flex;align-items:center;gap:10px;margin:10px 0}.row b{min-width:48px;text-align:right}.row span.l{flex:0 0 42%}.row .bar{flex:1}
+.q{border-left:5px solid var(--ko);background:var(--kobg);border-radius:12px;padding:12px 14px;margin:10px 0}
+.q.ok{border-color:var(--ok);background:var(--okbg)}
+.tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--bd);color:var(--mu);margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var DUR=15*60, K="exam_adj_v1", H="exam_adj_hist_v1";
+var TH=["Degrés d’intensité","Comparatifs","Superlatifs","Distinguer & mélanger"];
+var Q=[
+{t:0,q:"Complète : « Ce film est ___ amusant, je n’ai presque pas ri. »",o:["très","plutôt","peu","aussi"],a:2,e:"« peu » exprime une intensité faible."},
+{t:0,q:"Complète : « Il fait ___ chaud : il y a 38 °C ! »",o:["peu","très","moins","plutôt"],a:1,e:"« très » exprime une intensité élevée."},
+{t:0,q:"Quel mot exprime une intensité moyenne ?",o:["peu","très","plutôt","le plus"],a:2,e:"« plutôt » = intensité moyenne."},
+{t:0,q:"Quel est l’ordre croissant (du plus faible au plus fort) ?",o:["très – plutôt – peu","peu – très – plutôt","plutôt – peu – très","peu – plutôt – très"],a:3,e:"Faible « peu », moyenne « plutôt », élevée « très »."},
+{t:0,q:"Dans « Ce sac est très lourd », quelle intensité est exprimée ?",o:["faible","moyenne","élevée","aucune : c’est un comparatif"],a:2,e:"« très » = intensité élevée. Il n’y a pas de comparaison ici."},
+{t:1,q:"Quelle est la formule du comparatif d’égalité ?",o:["moins… que","aussi… que","plus… que","le plus… de tous"],a:1,e:"Égalité : « aussi… que »."},
+{t:1,q:"Complète : « Le TGV est ___ rapide ___ le bus. »",o:["plus … que","moins … de","aussi … de","le plus … que"],a:0,e:"Supériorité : « plus… que »."},
+{t:1,q:"« Mon frère est moins patient que moi. » Quel comparatif ?",o:["supériorité","égalité","infériorité","superlatif"],a:2,e:"« moins… que » = comparatif d’infériorité."},
+{t:1,q:"Paul et Marie mesurent tous les deux 1,50 m. Quelle phrase est correcte ?",o:["Paul est plus grand que Marie.","Paul est moins grand que Marie.","Paul est aussi grand que Marie.","Paul est le plus grand de tous."],a:2,e:"Même taille : égalité, « aussi… que »."},
+{t:1,q:"Combien d’éléments compare-t-on dans un comparatif ?",o:["un seul","deux","tous les éléments d’un groupe","aucun"],a:1,e:"Le comparatif met deux éléments face à face. Le superlatif compare à l’ensemble."},
+{t:1,q:"Quel mot relie les deux éléments comparés ?",o:["de","tous","que","très"],a:2,e:"Le mot « que » est le pont entre les deux éléments."},
+{t:2,q:"Quelle est la formule du superlatif de supériorité ?",o:["plus… que","le plus… de tous","très","aussi… que"],a:1,e:"Superlatif de supériorité : « le plus… de tous »."},
+{t:2,q:"Complète : « Cet élève est ___ bavard de tous. » (il parle moins que tout le monde)",o:["le moins","le plus","aussi","très"],a:0,e:"Degré minimal : « le moins… de tous »."},
+{t:2,q:"Quel superlatif n’existe pas ?",o:["de supériorité","d’infériorité","d’égalité","aucun, les trois existent"],a:2,e:"Aux extrêmes, il n’y a pas d’égalité possible : pas de superlatif d’égalité."},
+{t:2,q:"« Théo est le plus rapide de tous. » Quel degré ?",o:["superlatif de supériorité","superlatif d’infériorité","comparatif de supériorité","intensité élevée"],a:0,e:"« le plus… de tous » = superlatif de supériorité."},
+{t:2,q:"Quelle formule exprime le degré minimal absolu ?",o:["le moins… de tous","moins… que","peu","le plus… de tous"],a:0,e:"Le superlatif d’infériorité désigne le minimum : « le moins… de tous »."},
+{t:3,q:"« Ce chien est plus gros que le mien. » Quelle structure ?",o:["comparatif de supériorité","superlatif de supériorité","intensité élevée","comparatif d’infériorité"],a:0,e:"« plus… que » entre deux chiens : comparatif de supériorité."},
+{t:3,q:"« C’est le plus gros de tous les chiens. » Quelle structure ?",o:["comparatif de supériorité","superlatif de supériorité","superlatif d’infériorité","comparatif d’égalité"],a:1,e:"« le plus… de tous » : superlatif de supériorité."},
+{t:3,q:"Quelle phrase contient un superlatif d’infériorité ?",o:["Ce livre est moins long que l’autre.","Ce livre est très court.","Ce livre est le moins long de tous.","Ce livre est aussi long que l’autre."],a:2,e:"« le moins… de tous » ; la première phrase est un comparatif d’infériorité."},
+{t:3,q:"Quelle phrase exprime seulement une intensité (ni comparatif, ni superlatif) ?",o:["Il est plutôt gentil.","Il est plus gentil que Max.","Il est le plus gentil de tous.","Il est aussi gentil que Max."],a:0,e:"« plutôt » nuance la qualité sans comparer."}
+];
+var N=Q.length, MAX=[0,0,0,0]; Q.forEach(function(x){MAX[x.t]++});
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var S=ld(K,null), tm=null, app=document.getElementById("app");
+function col(p){return p>=75?"var(--ok)":p>=50?"var(--mid)":"var(--ko)"}
+function bar(l,c,m){var p=Math.round(100*c/m);return '<div class="row"><span class="l">'+l+'</span><div class="bar"><i style="width:'+p+'%;background:'+col(p)+'"></i></div><b>'+p+' %</b></div>'}
+function fmt(s){s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+
+function start(){
+  clearInterval(tm);
+  var h=ld(H,[]), x='<div class="card"><h1>Examen blanc de français</h1><p class="mu">Les degrés de l’adjectif : intensité, comparatifs et superlatifs</p>'
+  +'<p><b>'+N+' questions</b> · <b>15 minutes</b> · 1 point par bonne réponse · note sur '+N+'.</p>'
+  +'<p class="mu">Conditions réelles : pas de correction pendant l’épreuve, le chronomètre ne s’arrête pas, la copie est rendue automatiquement à la fin du temps. Ta progression est sauvegardée sur cet appareil.</p>';
+  if(S&&!S.done)x+='<button class="p" onclick="showExam()">Reprendre l’examen en cours</button> <button onclick="newExam()">Recommencer</button>';
+  else x+='<button class="p" onclick="newExam()">'+(h.length?'Refaire l’examen':'Commencer l’examen')+'</button>';
+  x+='</div>';
+  if(h.length){
+    var best=[0,0,0,0];h.forEach(function(r){r.th.forEach(function(c,i){if(c>best[i])best[i]=c})});
+    x+='<div class="card"><h2>Mes meilleurs résultats par thème</h2>'+TH.map(function(t,i){return bar(t,best[i],MAX[i])}).join("")+'</div>';
+    x+='<div class="card"><h2>Mes dernières tentatives</h2><table><tr><th>Date</th><th>Note</th><th>Temps</th></tr>'+h.slice(-6).reverse().map(function(r){return '<tr><td>'+r.d+'</td><td><b>'+r.s+'/'+N+'</b></td><td>'+fmt(r.u)+'</td></tr>'}).join("")+'</table></div>';
+  }
+  app.innerHTML=x;
+}
+function newExam(){
+  var order=sh(Q.map(function(_,i){return i}));
+  S={order:order,opts:order.map(function(){return sh([0,1,2,3])}),ans:order.map(function(){return null}),i:0,end:Date.now()+DUR*1000,done:false};
+  sv(K,S);showExam();
+}
+function showExam(){
+  clearInterval(tm);tick();tm=setInterval(tick,500);draw();
+}
+function left(){return Math.ceil((S.end-Date.now())/1000)}
+function tick(){
+  var l=left(),e=document.getElementById("tm");
+  if(l<=0){finish();return}
+  if(e){e.textContent=fmt(l);e.className="timer"+(l<=120?" low":"")}
+}
+function draw(){
+  var i=S.i,q=Q[S.order[i]],answered=S.ans.filter(function(a){return a!==null}).length;
+  var x='<div class="top"><div><b>Question '+(i+1)+' / '+N+'</b><div class="mu" style="font-size:.85rem">'+answered+' répondue(s)</div></div><div id="tm" class="timer">'+fmt(left())+'</div></div>';
+  x+='<div class="bar"><i style="width:'+(100*answered/N)+'%;background:var(--pr)"></i></div>';
+  x+='<div class="card" style="margin-top:14px"><h2>'+q.q+'</h2>';
+  S.opts[i].forEach(function(j){x+='<button class="opt'+(S.ans[i]===j?' sel':'')+'" onclick="pick('+j+')">'+q.o[j]+'</button>'});
+  x+='</div><div class="nav"><button onclick="go(-1)"'+(i==0?' disabled':'')+'>← Précédent</button>';
+  x+=i<N-1?'<button class="p" onclick="go(1)">Suivant →</button>':'<button class="p" onclick="submitEx()">Rendre ma copie</button>';
+  x+='</div><div class="grid">'+S.ans.map(function(a,k){return '<button class="'+(a!==null?'done ':'')+(k==i?'cur':'')+'" onclick="S.i='+k+';draw()">'+(k+1)+'</button>'}).join("")+'</div>';
+  x+='<button onclick="submitEx()">Rendre ma copie maintenant</button>';
+  app.innerHTML=x;tick();
+}
+function pick(j){S.ans[S.i]=j;sv(K,S);draw()}
+function go(d){S.i=Math.min(N-1,Math.max(0,S.i+d));sv(K,S);draw()}
+function submitEx(){
+  var m=S.ans.filter(function(a){return a===null}).length;
+  if(confirm(m?("Il reste "+m+" question(s) sans réponse. Rendre la copie quand même ?"):"Rendre ta copie ?"))finish();
+}
+function finish(){
+  clearInterval(tm);
+  if(!S.done){
+    var th=[0,0,0,0],s=0;
+    S.order.forEach(function(qi,i){if(S.ans[i]===Q[qi].a){s++;th[Q[qi].t]++}});
+    S.done=true;S.score=s;S.th=th;S.used=Math.min(DUR,DUR-Math.max(0,left()));
+    var h=ld(H,[]);S.prev=h.length?h[h.length-1].s:null;
+    h.push({d:new Date().toLocaleDateString("fr-FR")+" "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),s:s,th:th,u:S.used});
+    sv(H,h.slice(-30));sv(K,S);
+  }
+  result();
+}
+function result(){
+  clearInterval(tm);
+  var s=S.score,m=s>=18?["Excellent !","Tu maîtrises la leçon."]:s>=15?["Très bien !","Encore un petit effort sur les points faibles."]:s>=12?["Bien","Relis les points faibles puis refais l’examen."]:s>=10?["Passable","Il faut encore apprendre la leçon : refais-la puis recommence."]:["À retravailler","Reprends la leçon calmement, puis refais l’examen."];
+  var pc=S.th.map(function(c,i){return Math.round(100*c/MAX[i])});
+  var mx=Math.max.apply(null,pc),mn=Math.min.apply(null,pc);
+  var strong=TH.filter(function(_,i){return pc[i]===mx}),weak=TH.filter(function(_,i){return pc[i]===mn});
+  var x='<div class="card"><div class="mu">Résultat final</div><div class="big">'+s+'<span style="font-size:1.5rem"> / '+N+'</span></div><h2 style="margin-top:8px">'+m[0]+'</h2><p>'+m[1]+'</p>';
+  x+='<p class="mu">Temps utilisé : '+fmt(S.used)+(S.prev!==null?' · tentative précédente : '+S.prev+'/'+N+(s>S.prev?' (progrès ↑)':s<S.prev?' (en baisse)':' (identique)'):'')+'</p></div>';
+  x+='<div class="card"><h2>Points forts et points faibles</h2>'+TH.map(function(t,i){return bar(t+' ('+S.th[i]+'/'+MAX[i]+')',S.th[i],MAX[i])}).join("");
+  x+=mx===mn?'<p class="mu">Résultats homogènes sur tous les thèmes.</p>':'<p>💪 <b>Point fort :</b> '+strong.join(", ")+'<br>🎯 <b>À travailler :</b> '+weak.join(", ")+'</p>';
+  x+='</div><div class="card"><h2>Correction détaillée</h2>';
+  S.order.forEach(function(qi,i){
+    var q=Q[qi],a=S.ans[i],ok=a===q.a;
+    x+='<div class="q'+(ok?' ok':'')+'"><span class="tag">'+TH[q.t]+'</span><div><b>'+(i+1)+'. '+q.q+'</b></div>'
+    +'<div>'+(ok?'✅ ':'❌ ')+'Ta réponse : '+(a===null?'<i>aucune</i>':q.o[a])+'</div>'
+    +(ok?'':'<div>✔ Bonne réponse : <b>'+q.o[q.a]+'</b></div>')+'<div class="mu">'+q.e+'</div></div>';
+  });
+  x+='</div><div class="nav"><button onclick="start()">Accueil</button><button class="p" onclick="newExam()">Refaire l’examen pour m’améliorer</button></div>';
+  app.innerHTML=x;window.scrollTo(0,0);
+}
+if(S&&S.done)result();else if(S&&left()<=0)finish();else if(S)start();else start();
+</script>
+</body>
+</html>
